@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIAMO Shop</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{
+      --bg:#f4f6f8;--card:#ffffff;--text:#0f172a;--muted:#64748b;
+      --brand:#15803d;--brand2:#16a34a;--line:#e2e8f0;--soft:#f0fdf4;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);padding-bottom:78px}
+    .top{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+    .brand{font-weight:800;font-size:18px;color:var(--brand)}
+    .bal-pill{background:var(--soft);color:var(--brand);border:1px solid #bbf7d0;padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
+    .wrap{padding:14px}
+    .banner{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+    .banner h3{margin:0 0 4px;font-size:17px}
+    .banner p{margin:0;font-size:13px;opacity:.92}
+    .search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;margin-bottom:14px;outline:none}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+    .g-card{background:var(--card);border:2px solid transparent;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.04);cursor:pointer;transition:.15s}
+    .g-card.active{border-color:var(--brand2);background:var(--soft)}
+    .g-thumb{height:84px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;padding:8px;text-align:center}
+    .g-body{padding:10px}
+    .g-title{font-weight:700;font-size:14px;margin-bottom:2px}
+    .g-sub{font-size:12px;color:var(--muted)}
+    .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+    .box-title{font-weight:800;font-size:15px;margin-bottom:10px}
+    .pack{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+    .pack.active{border-color:var(--brand2);background:var(--soft)}
+    .price{font-weight:800;color:var(--brand)}
+    label{display:block;font-size:13px;font-weight:600;margin:10px 0 6px;color:#334155}
+    input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px;outline:none;background:#fff}
+    .info-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px;margin-top:12px;font-size:13px;line-height:1.45;color:#334155}
+    .btn{width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;background:var(--brand2);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+    .btn:active{background:var(--brand)}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px;z-index:10}
+    .nav button{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;padding:6px 2px;cursor:pointer}
+    .nav button.active{color:var(--brand2)}
+    .hidden{display:none}
+    .muted{color:var(--muted);font-size:13px;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">DIAMO Shop</div>
+    <div class="bal-pill" id="topBal">Тавозун: 0.0 сом.</div>
+  </div>
+
+  <div id="tab-shop" class="wrap">
+    <div class="banner">
+      <div>
+        <h3>Донати босуръат</h3>
+        <p>Пардохт бо Эсхата (+992384134444)</p>
+      </div>
+      <div style="font-size:26px">💎</div>
+    </div>
+
+    <input id="searchInput" class="search" type="text" placeholder="Ҷустуҷӯи бозӣ ё баста..." oninput="drawGames()" />
+
+    <div class="box-title">1. Бозиро интихоб кунед</div>
+    <div class="grid" id="games"></div>
+
+    <div class="box">
+      <div class="box-title" id="packTitle">2. Бастаро интихоб кунед</div>
+      <div id="packs"></div>
+
+      <label for="pid">ID ё маълумоти аккаунт дар бозӣ</label>
+      <input id="pid" type="text" placeholder="Масалан: 6515147208" />
+
+      <label for="payerPhone">Рақами пардохткунанда (Эсхата)</label>
+      <input id="payerPhone" type="text" placeholder="Масалан: +992900000000" />
+
+      <div class="info-box">
+        Пардохтро ба Эсхата гузаронед: <b>+992384134444</b><br/>
+        Баъди пахши тугма фармоиш ба бот меравад ва чекро дар бот ё WhatsApp (<b>+992928895967</b>) фиристед.
+      </div>
+
+      <button id="sendBtn" type="button" class="btn">Тасдиқ ва фиристодани фармоиш</button>
+    </div>
+  </div>
+
+  <div id="tab-orders" class="wrap hidden">
+    <div class="box">
+      <div class="box-title">Фармоишҳои ман</div>
+      <p class="muted">Баъди фиристодани фармоиш паёми тасдиқ ва ҳолати дархост дар чати бот <b>@DonatSNG2026_bot</b> равон карда мешавад.</p>
+    </div>
+  </div>
+
+  <div id="tab-wallet" class="wrap hidden">
+    <div class="box">
+      <div class="box-title">Ҳамён</div>
+      <p class="muted">Тавозуни ҳозира: <b id="walletBal">0.0 сом.</b></p>
+      <p class="muted">Барои пур кардани ҳамён маблағро ба Эсхата <b>+992384134444</b> гузаронед ва чекро фиристед.</p>
+    </div>
+  </div>
+
+  <div id="tab-profile" class="wrap hidden">
+    <div class="box">
+      <div class="box-title">Профил</div>
+      <p class="muted" id="profileInfo">Корбари Telegram</p>
+      <p class="muted">Дастгирӣ дар WhatsApp: <b>+992928895967</b></p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="b-shop" class="active" type="button" onclick="switchTab('shop')">Мағоза</button>
+    <button id="b-orders" type="button" onclick="switchTab('orders')">Фармоишҳо</button>
+    <button id="b-wallet" type="button" onclick="switchTab('wallet')">Ҳамён</button>
+    <button id="b-profile" type="button" onclick="switchTab('profile')">Профил</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+
+    const gamesData = [
+      {
+        name: "Free Fire СНГ",
+        sub: "Алмос ва бастаҳо",
+        bg: "linear-gradient(135deg,#ea580c,#facc15)",
+        packs: [
+          { title: "Level Up Package 6", price: 5.0 },
+          { title: "Level Up Package 10", price: 6.0 },
+          { title: "100 Алмос", price: 11.0 },
+          { title: "310 Алмос", price: 32.0 }
+        ]
+      },
+      {
+        name: "PUBG Mobile",
+        sub: "UC бастаҳо",
+        bg: "linear-gradient(135deg,#1d4ed8,#06b6d4)",
+        packs: [
+          { title: "60 UC", price: 12.0 },
+          { title: "325 UC", price: 58.0 },
+          { title: "660 UC", price: 112.0 }
+        ]
+      },
+      {
+        name: "Car Parking",
+        sub: "Пул ва мошинҳо",
+        bg: "linear-gradient(135deg,#0f766e,#22c55e)",
+        packs: [
+          { title: "20M Пул", price: 35.0 },
+          { title: "50M Пул", price: 75.0 },
+          { title: "Бастаи VIP", price: 45.0 }
+        ]
+      },
+      {
+        name: "Telegram Stars",
+        sub: "Ситораҳои Telegram",
+        bg: "linear-gradient(135deg,#7e22ce,#ec4899)",
+        packs: [
+          { title: "50 Stars", price: 10.0 },
+          { title: "100 Stars", price: 19.0 },
+          { title: "250 Stars", price: 46.0 }
+        ]
+      }
+    ];
+
+    let gi = 0;
+    let pi = 0;
+
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Корбар";
+      document.getElementById("profileInfo").innerHTML =
+        `<b>${fullName}</b><br/>ID: <code>${u.id}</code>${u.username ? `<br/>Username: @${u.username}` : ""}`;
+    }
+
+    function drawGames() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const gEl = document.getElementById("games");
+      gEl.innerHTML = "";
+
+      const filtered = gamesData
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => !q || g.name.toLowerCase().includes(q) || g.sub.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        gEl.innerHTML = `<div class="muted" style="grid-column:1/-1">Бозӣ ёфт нашуд.</div>`;
+        return;
+      }
+
+      if (!filtered.some(item => item.idx === gi)) {
+        gi = filtered[0].idx;
+        pi = 0;
+      }
+
+      filtered.forEach(({ g, idx }) => {
+        const card = document.createElement("div");
+        card.className = "g-card" + (idx === gi ? " active" : "");
+        card.innerHTML = `
+          <div class="g-thumb" style="background:${g.bg}">${g.name}</div>
+          <div class="g-body">
+            <div class="g-title">${g.name}</div>
+            <div class="g-sub">${g.sub}</div>
+          </div>
+        `;
+        card.onclick = () => {
+          gi = idx;
+          pi = 0;
+          drawGames();
+          drawPacks();
+        };
+        gEl.appendChild(card);
+      });
+    }
+
+    function drawPacks() {
+      const g = gamesData[gi];
+      document.getElementById("packTitle").textContent = `2. Бастаро интихоб кунед (${g.name})`;
+      const pEl = document.getElementById("packs");
+      pEl.innerHTML = "";
+
+      g.packs.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "pack" + (idx === pi ? " active" : "");
+        row.innerHTML = `
+          <span>${p.title}</span>
+          <span class="price">${p.price.toFixed(1)} сом.</span>
+        `;
+        row.onclick = () => {
+          pi = idx;
+          drawPacks();
+        };
+        pEl.appendChild(row);
+      });
+    }
+
+    function sendOrder() {
+      const playerId = document.getElementById("pid").value.trim();
+      const payerPhone = document.getElementById("payerPhone").value.trim();
+
+      if (!playerId) {
+        document.getElementById("pid").focus();
+        if (tg && tg.showPopup) {
+          tg.showPopup({ title: "Огоҳӣ", message: "ID ё маълумоти аккаунтро нависед!", buttons: [{ type: "ok" }] });
+        } else {
+          alert("ID ё маълумоти аккаунтро нависед!");
+        }
+        return;
+      }
+
+      const g = gamesData[gi];
+      const p = g.packs[pi];
+      const payload = JSON.stringify({
+        game: g.name,
+        pack: p.title,
+        price: p.price,
+        player_id: playerId,
+        payer_phone: payerPhone || "Нишон дода нашудааст"
+      });
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(payload);
+      } else {
+        alert("Маълумоти фармоиш:\n" + payload);
+      }
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", sendOrder);
+
+    function switchTab(name) {
+      ["shop", "orders", "wallet", "profile"].forEach(k => {
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
+        document.getElementById("b-" + k).classList.toggle("active", k === name);
+      });
+    }
+
+    drawGames();
+    drawPacks();
+  </script>
+</body>
+</html>
